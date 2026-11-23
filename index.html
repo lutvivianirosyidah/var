@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earth Explorer AR</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- A-FRAME -->
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+    <!-- AR.JS -->
+    <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+</head>
+
+<body>
+<!-- =========================
+     INTRO SCREEN
+========================= -->
+
+<div id="intro-screen">
+
+    <div class="intro-stars"></div>
+
+    <div class="intro-content">
+
+        <div class="intro-earth">
+            <div class="earth-globe">
+                <div class="earth-clouds"></div>
+            </div>
+            <div class="earth-glow"></div>
+        </div>
+
+        <div class="intro-text">
+
+            <p class="intro-subtitle">
+                INTERACTIVE AR EDUCATION
+            </p>
+
+            <h1>Earth Explorer AR</h1>
+
+            <p class="intro-description">
+                Jelajahi keajaiban planet Bumi
+                dan kenali bagian serta fenomena alamnya.
+            </p>
+
+            <button id="start-button" onclick="startExplorer()">
+                🚀 Mulai Eksplorasi
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+    <!-- JUDUL -->
+    <div class="judul">
+        <h2>Earth Explorer AR</h2>
+        <p>Arahkan kamera ke marker</p>
+    </div>
+
+    <!-- AR CAMERA -->
+    <a-scene
+        embedded
+        arjs="sourceType: webcam; debugUIEnabled: false;">
+
+        <a-marker preset="hiro">
+
+            <!-- BUMI UTUH -->
+            <a-entity
+                id="earthModel"
+                gltf-model="url(assets/models/bumi_utuh.glb)"
+                position="0 0.5 0"
+                scale="0.5 0.5 0.5"
+                visible="true">
+            </a-entity>
+
+            <!-- KERAK BUMI -->
+            <a-entity
+                id="kerakModel"
+                gltf-model="url(assets/models/kerak_bumi.glb)"
+                position="0 0.5 0"
+                scale="0.5 0.5 0.5"
+                visible="false">
+            </a-entity>
+
+            <!-- MANTEL BUMI -->
+            <a-entity
+                id="mantelModel"
+                gltf-model="url(assets/models/mantel_bumi.glb)"
+                position="0 0.5 0"
+                scale="0.5 0.5 0.5"
+                visible="false">
+            </a-entity>
+
+            <!-- INTI LUAR -->
+            <a-entity
+                id="intiLuarModel"
+                gltf-model="url(assets/models/inti_luar.glb)"
+                position="0 0.5 0"
+                scale="0.5 0.5 0.5"
+                visible="false">
+            </a-entity>
+
+            <!-- INTI DALAM -->
+            <a-entity
+                id="intiDalamModel"
+                gltf-model="url(assets/models/inti_dalam.glb)"
+                position="0 0.5 0"
+                scale="0.5 0.5 0.5"
+                visible="false">
+            </a-entity>
+
+            <!-- MODEL GUNUNG -->
+<a-entity
+    id="volcanoModel"
+    gltf-model="assets/models/gunung.glb"
+    position="0 0.5 0"
+    scale="0.5 0.5 0.5"
+    visible="false">
+</a-entity>
+
+        </a-marker>
+
+        <!-- KAMERA -->
+        <a-entity camera></a-entity>
+
+    </a-scene>
+
+
+   
+<!-- =========================
+     MENU STRUKTUR BUMI
+========================= -->
+
+<div id="earth-menu" class="hidden">
+    <div class="menu-heading">
+        <span class="menu-icon">🌍</span>
+
+        <div>
+            <h3>Struktur Bumi</h3>
+            <p>Jelajahi lapisan planet kita</p>
+        </div>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <button onclick="showInfo('bumi')">
+        🌎 Bumi Utuh
+    </button>
+
+    <button onclick="showInfo('kerak')">
+        🪨 Kerak Bumi
+    </button>
+
+    <button onclick="showInfo('mantel')">
+        🔥 Mantel Bumi
+    </button>
+
+    <button onclick="showInfo('intiLuar')">
+        🧲 Inti Luar
+    </button>
+
+    <button onclick="showInfo('intiDalam')">
+        💎 Inti Dalam
+    </button>
+
+    <button class="navigation-button"
+        onclick="openNaturalMenu()">
+        🌋 Lanjut ke Fenomena Alam
+        <span>→</span>
+    </button>
+
+</div>
+
+
+<!-- =========================
+     MENU FENOMENA ALAM
+========================= -->
+
+<div id="natural-menu" class="hidden">
+
+    <div class="menu-heading">
+        <span class="menu-icon">🌋</span>
+
+        <div>
+            <h3>Fenomena Alam</h3>
+            <p>Kenali peristiwa di planet Bumi</p>
+        </div>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <button onclick="showVolcano()">
+        🌋 Gunung Meletus
+    </button>
+
+    <button onclick="showNaturalInfo('tsunami')">
+        🌊 Tsunami
+    </button>
+
+    <button onclick="showNaturalInfo('gempa')">
+        🌍 Gempa Bumi
+    </button>
+
+    <button onclick="showNaturalInfo('banjir')">
+        🌧️ Banjir
+    </button>
+
+    <button class="navigation-button back-button"
+        onclick="backToEarthMenu()">
+        ← Kembali ke Struktur Bumi
+    </button>
+
+</div>
+
+
+    <!-- =============================== -->
+    <!-- PANEL INFORMASI -->
+    <!-- =============================== -->
+
+    <div id="info-panel" class="hidden">
+
+        <h3 id="info-title"></h3>
+
+        <p id="info-text"></p>
+
+        <button onclick="closeInfo()">
+            Tutup
+        </button>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
