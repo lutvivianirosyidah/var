@@ -1,301 +1,452 @@
-// ===============================
+
+// =====================================
 // INFORMASI STRUKTUR BUMI
-// ===============================
+// =====================================
 
 const earthInfo = {
-
     bumi: {
-        title: "Bumi Utuh",
+        title: "🌎 Bumi Utuh",
         text: "Bumi merupakan planet tempat tinggal manusia. Bumi memiliki beberapa lapisan utama, yaitu kerak, mantel, inti luar, dan inti dalam."
     },
 
     kerak: {
-        title: "Kerak Bumi",
+        title: "🪨 Kerak Bumi",
         text: "Kerak bumi adalah lapisan terluar Bumi. Lapisan ini tersusun dari batuan padat dan menjadi tempat kehidupan berlangsung."
     },
 
     mantel: {
-        title: "Mantel Bumi",
+        title: "🔥 Mantel Bumi",
         text: "Mantel merupakan lapisan di bawah kerak bumi. Lapisan ini sangat tebal dan tersusun dari batuan panas yang bergerak perlahan."
     },
 
     intiLuar: {
-        title: "Inti Luar Bumi",
+        title: "🧲 Inti Luar Bumi",
         text: "Inti luar Bumi tersusun terutama dari besi dan nikel cair. Pergerakannya berperan dalam pembentukan medan magnet Bumi."
     },
 
     intiDalam: {
-        title: "Inti Dalam Bumi",
+        title: "💎 Inti Dalam Bumi",
         text: "Inti dalam merupakan bagian terdalam Bumi yang tersusun terutama dari besi dan nikel padat akibat tekanan yang sangat tinggi."
     }
-
 };
 
-// ===============================
-// DAFTAR MODEL STRUKTUR BUMI
-// ===============================
+
+// =====================================
+// MODEL STRUKTUR BUMI
+// =====================================
 
 const models = {
-
     bumi: "earthModel",
     kerak: "kerakModel",
     mantel: "mantelModel",
     intiLuar: "intiLuarModel",
     intiDalam: "intiDalamModel"
-
 };
 
-// ===============================
-// MENAMPILKAN STRUKTUR BUMI
-// ===============================
 
-function showInfo(layer) {
+// =====================================
+// INFORMASI PEMANDANGAN ALAM
+// =====================================
 
-    // Sembunyikan semua model
-    hideAllModels();
-
-    // Ambil model yang dipilih
-    const selectedModel = document.getElementById(models[layer]);
-
-    // Tampilkan model
-    if (selectedModel) {
-        selectedModel.setAttribute("visible", true);
-    }
-
-    // Tampilkan informasi
-    document.getElementById("info-title").innerText =
-        earthInfo[layer].title;
-
-    document.getElementById("info-text").innerText =
-        earthInfo[layer].text;
-
-    document.getElementById("info-panel")
-        .classList.remove("hidden");
-
-}
-
-// ===============================
-// MENU FENOMENA ALAM
-// ===============================
-
-function openNaturalMenu() {
-
-    // Sembunyikan menu Struktur Bumi
-    document.getElementById("earth-menu")
-        .classList.add("hidden");
-
-    // Tampilkan menu Fenomena Alam
-    document.getElementById("natural-menu")
-        .classList.remove("hidden");
-
-    // Tutup panel informasi
-    closeInfo();
-
-    // Sembunyikan semua model
-    hideAllModels();
-
-}
-
-// ===============================
-// KEMBALI KE STRUKTUR BUMI
-// ===============================
-
-function backToEarthMenu() {
-
-    // Sembunyikan menu Fenomena Alam
-    document.getElementById("natural-menu")
-        .classList.add("hidden");
-
-    // Tampilkan menu Struktur Bumi
-    document.getElementById("earth-menu")
-        .classList.remove("hidden");
-
-    // Tutup panel informasi
-    closeInfo();
-
-    // Sembunyikan semua model
-    hideAllModels();
-
-    // Tampilkan kembali Bumi Utuh
-    const earth = document.getElementById("earthModel");
-
-    if (earth) {
-        earth.setAttribute("visible", true);
-    }
-
-}
-
-// ===============================
-// INFORMASI FENOMENA ALAM
-// ===============================
-
-const naturalInfo = {
-
-    gunung: {
-        title: "🌋 Gunung Meletus",
-        text: "Gunung meletus merupakan peristiwa keluarnya magma, gas, abu vulkanik, dan material lainnya dari dalam Bumi melalui saluran vulkanik. Letusan dapat terjadi akibat tekanan yang meningkat di dalam magma."
+const landscapeInfo = {
+    pantai: {
+        title: "🏝️ Pantai",
+        text: "Pantai merupakan wilayah pertemuan antara daratan dan lautan. Pantai memiliki pasir, air laut, dan berbagai ekosistem yang menjadi habitat makhluk hidup."
     },
 
-    tsunami: {
-        title: "🌊 Tsunami",
-        text: "Tsunami merupakan gelombang laut besar yang dapat terjadi akibat gangguan di dasar laut, seperti gempa bumi bawah laut. Gelombang tsunami dapat bergerak menuju daratan dan menyebabkan kerusakan."
+    pegunungan: {
+        title: "⛰️ Pegunungan",
+        text: "Pegunungan merupakan kumpulan gunung yang membentuk wilayah dengan ketinggian berbeda-beda. Pegunungan memiliki udara yang relatif sejuk serta berbagai jenis tumbuhan dan hewan."
     },
 
-    gempa: {
-        title: "🌍 Gempa Bumi",
-        text: "Gempa bumi merupakan getaran pada permukaan Bumi akibat pelepasan energi dari dalam Bumi. Gempa dapat disebabkan oleh pergerakan lempeng tektonik maupun aktivitas vulkanik."
+    hutan: {
+        title: "🌳 Hutan",
+        text: "Hutan merupakan kawasan yang ditumbuhi berbagai jenis pepohonan dan tumbuhan. Hutan menjadi habitat bagi banyak hewan serta berperan penting dalam menjaga keseimbangan lingkungan."
     },
 
-    banjir: {
-        title: "🌧️ Banjir",
-        text: "Banjir merupakan peristiwa ketika air menggenangi wilayah daratan yang biasanya kering. Banjir dapat disebabkan oleh hujan deras, luapan sungai, atau berkurangnya kemampuan tanah menyerap air."
+    airTerjun: {
+        title: "🏞️ Air Terjun",
+        text: "Air terjun merupakan aliran air yang jatuh dari ketinggian menuju bagian yang lebih rendah. Air terjun biasanya terbentuk di wilayah sungai atau perbukitan."
     }
-
 };
 
-// ===============================
-// MENAMPILKAN GUNUNG
-// ===============================
 
-function showVolcano() {
+// =====================================
+// MODEL PEMANDANGAN ALAM
+// =====================================
 
-    // Sembunyikan semua model terlebih dahulu
-    hideAllModels();
+const landscapeModels = {
+    pantai: "pantaiModel",
+    pegunungan: "pegununganModel",
+    hutan: "hutanModel",
+    airTerjun: "airTerjunModel"
+};
 
-    // Ambil model gunung
-    const volcano = document.getElementById("volcanoModel");
 
-    // Periksa apakah model ditemukan
-    if (!volcano) {
+// =====================================
+// DAFTAR SEMUA MODEL
+// =====================================
 
-        console.error("Model gunung tidak ditemukan!");
+const allModelIds = [
+    "earthModel",
+    "kerakModel",
+    "mantelModel",
+    "intiLuarModel",
+    "intiDalamModel",
+    "pantaiModel",
+    "pegununganModel",
+    "hutanModel",
+    "airTerjunModel"
+];
 
-        alert("Model gunung tidak ditemukan. Periksa index.html.");
 
-        return;
+// =====================================
+// FUNGSI BANTUAN
+// =====================================
 
+function getElement(id) {
+    const element = document.getElementById(id);
+
+    if (!element) {
+        console.error("Elemen tidak ditemukan:", id);
     }
 
-    // Tampilkan model gunung
-    volcano.setAttribute("visible", true);
-
-    // Tampilkan informasi Gunung Meletus
-    document.getElementById("info-title").innerText =
-        naturalInfo.gunung.title;
-
-    document.getElementById("info-text").innerText =
-        naturalInfo.gunung.text;
-
-    document.getElementById("info-panel")
-        .classList.remove("hidden");
-
-    // Cek apakah model berhasil dimuat
-    volcano.addEventListener("model-loaded", function () {
-
-        console.log("🌋 MODEL GUNUNG BERHASIL DIMUAT!");
-
-    }, { once: true });
-
-    // Cek jika model gagal dimuat
-    volcano.addEventListener("model-error", function () {
-
-        console.error("Model gunung gagal dimuat!");
-
-        alert("Model gunung gagal dimuat. Periksa file gunung.glb.");
-
-    }, { once: true });
-
+    return element;
 }
 
-// ===============================
-// MENAMPILKAN INFORMASI FENOMENA
-// ===============================
 
-function showNaturalInfo(type) {
-
-    // Sembunyikan semua model
-    hideAllModels();
-
-    // Ambil informasi
-    const info = naturalInfo[type];
-
-    if (!info) {
-        return;
-    }
-
-    // Tampilkan informasi
-    document.getElementById("info-title").innerText =
-        info.title;
-
-    document.getElementById("info-text").innerText =
-        info.text;
-
-    document.getElementById("info-panel")
-        .classList.remove("hidden");
-
-}
-
-// ===============================
+// =====================================
 // MENYEMBUNYIKAN SEMUA MODEL
-// ===============================
+// =====================================
 
 function hideAllModels() {
-
-    const allModelIds = [
-
-        "earthModel",
-        "kerakModel",
-        "mantelModel",
-        "intiLuarModel",
-        "intiDalamModel",
-        "volcanoModel"
-
-    ];
-
     allModelIds.forEach(function(id) {
-
         const model = document.getElementById(id);
 
         if (model) {
-
             model.setAttribute("visible", false);
-
         }
+    });
+}
+
+
+// =====================================
+// MENAMPILKAN MODEL PILIHAN
+// =====================================
+
+function showModel(modelId) {
+    hideAllModels();
+
+    const selectedModel = getElement(modelId);
+
+    if (!selectedModel) {
+        return false;
+    }
+
+    selectedModel.setAttribute("visible", true);
+
+    console.log("Model ditampilkan:", modelId);
+
+    return true;
+}
+
+
+// =====================================
+// MENAMPILKAN PANEL INFORMASI
+// =====================================
+
+function displayInfo(info) {
+    const title = getElement("info-title");
+    const text = getElement("info-text");
+    const panel = getElement("info-panel");
+
+    if (!title || !text || !panel) {
+        return;
+    }
+
+    title.innerText = info.title;
+    text.innerText = info.text;
+
+    panel.classList.remove("hidden");
+}
+
+
+// =====================================
+// MENAMPILKAN STRUKTUR BUMI
+// =====================================
+
+function showInfo(layer) {
+    const info = earthInfo[layer];
+    const modelId = models[layer];
+
+    if (!info || !modelId) {
+        console.error("Informasi struktur Bumi tidak ditemukan:", layer);
+        return;
+    }
+
+    const success = showModel(modelId);
+
+    if (!success) {
+        return;
+    }
+
+    displayInfo(info);
+    playSound("success");
+}
+
+
+// =====================================
+// MEMBUKA MENU PEMANDANGAN ALAM
+// =====================================
+
+function openLandscapeMenu() {
+    const earthMenu = getElement("earth-menu");
+    const landscapeMenu = getElement("landscape-menu");
+
+    if (!earthMenu || !landscapeMenu) {
+        return;
+    }
+
+    earthMenu.classList.add("hidden");
+    landscapeMenu.classList.remove("hidden");
+
+    closeInfo();
+    hideAllModels();
+
+    playSound("success");
+}
+
+
+// =====================================
+// KEMBALI KE MENU STRUKTUR BUMI
+// =====================================
+
+function backToEarthMenu() {
+    const earthMenu = getElement("earth-menu");
+    const landscapeMenu = getElement("landscape-menu");
+
+    if (!earthMenu || !landscapeMenu) {
+        return;
+    }
+
+    landscapeMenu.classList.add("hidden");
+    earthMenu.classList.remove("hidden");
+
+    closeInfo();
+
+    showModel("earthModel");
+
+    playSound("back");
+}
+
+
+// =====================================
+// MENAMPILKAN PEMANDANGAN ALAM
+// =====================================
+
+function showLandscape(type) {
+    const info = landscapeInfo[type];
+    const modelId = landscapeModels[type];
+
+    if (!info || !modelId) {
+        console.error("Pemandangan tidak ditemukan:", type);
+        return;
+    }
+
+    const success = showModel(modelId);
+
+    if (!success) {
+        alert("Model pemandangan belum tersedia di index.html.");
+        return;
+    }
+
+    displayInfo(info);
+
+    playSound("success");
+
+    console.log("Pemandangan ditampilkan:", type);
+}
+
+
+// =====================================
+// MENUTUP PANEL INFORMASI
+// =====================================
+
+function closeInfo() {
+    const panel = document.getElementById("info-panel");
+
+    if (panel) {
+        panel.classList.add("hidden");
+    }
+}
+
+
+// =====================================
+// MEMULAI EKSPLORASI
+// =====================================
+
+function startExplorer() {
+    const intro = getElement("intro-screen");
+    const earthMenu = getElement("earth-menu");
+
+    if (!intro || !earthMenu) {
+        return;
+    }
+
+    playSound("success");
+
+    intro.classList.add("intro-exit");
+
+    setTimeout(function() {
+        intro.style.display = "none";
+
+        earthMenu.classList.remove("hidden");
+
+        // Tampilkan model Bumi sebagai tampilan awal
+        showModel("earthModel");
+
+    }, 800);
+}
+
+
+// =====================================
+// CEK PEMUATAN MODEL 3D
+// =====================================
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    allModelIds.forEach(function(id) {
+        const model = document.getElementById(id);
+
+        if (!model) {
+            console.warn("Elemen model belum ditemukan:", id);
+            return;
+        }
+
+        model.addEventListener("model-loaded", function() {
+            console.log("MODEL BERHASIL DIMUAT:", id);
+        });
+
+        model.addEventListener("model-error", function(event) {
+            console.error(
+                "MODEL GAGAL DIMUAT:",
+                id,
+                event.detail
+            );
+        });
+    });
+
+    console.log("Earth Explorer AR siap digunakan!");
+});
+
+
+// =====================================
+// SOUND EFFECT
+// =====================================
+
+let audioContext = null;
+
+function playSound(type = "click") {
+    try {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+            return;
+        }
+
+        if (!audioContext) {
+            audioContext = new AudioContextClass();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const sounds = {
+            click: {
+                start: 650,
+                end: 420,
+                duration: 0.09
+            },
+
+            success: {
+                start: 520,
+                end: 850,
+                duration: 0.18
+            },
+
+            back: {
+                start: 450,
+                end: 300,
+                duration: 0.12
+            }
+        };
+
+        const sound = sounds[type] || sounds.click;
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        const now = audioContext.currentTime;
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.type = "sine";
+
+        oscillator.frequency.setValueAtTime(
+            sound.start,
+            now
+        );
+
+        oscillator.frequency.exponentialRampToValueAtTime(
+            sound.end,
+            now + sound.duration
+        );
+
+        gain.gain.setValueAtTime(0.0001, now);
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.06,
+            now + 0.015
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            now + sound.duration
+        );
+
+        oscillator.start(now);
+        oscillator.stop(now + sound.duration);
+
+    } catch (error) {
+        console.warn("Sound tidak dapat diputar:", error);
+    }
+}
+
+
+// =====================================
+// EFEK SUARA TOMBOL
+// =====================================
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    document.querySelectorAll("button").forEach(function(button) {
+
+        button.addEventListener("click", function() {
+
+            // Hindari suara klik ganda pada tombol navigasi
+            if (
+                button.id === "start-button" ||
+                button.classList.contains("navigation-button")
+            ) {
+                return;
+            }
+
+            playSound("click");
+        });
 
     });
 
-}
-
-// ===============================
-// MENUTUP PANEL INFORMASI
-// ===============================
-
-function closeInfo() {
-
-    document.getElementById("info-panel")
-        .classList.add("hidden");
-
-}
-// ===============================
-// INTRO SCREEN
-// ===============================
-
-function startExplorer() {
-
-    const intro = document.getElementById("intro-screen");
-
-    // Animasi keluar intro
-    intro.classList.add("intro-exit");
-
-    // Tunggu animasi selesai
-    setTimeout(function() {
-
-        intro.style.display = "none";
-
-        // Tampilkan menu Struktur Bumi
-        document.getElementById("earth-menu")
-            .classList.remove("hidden");
-
-    }, 800);
-
-}
+});
