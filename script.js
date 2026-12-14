@@ -1,4 +1,3 @@
-
 // =====================================
 // INFORMASI STRUKTUR BUMI
 // =====================================
@@ -96,6 +95,159 @@ const allModelIds = [
 ];
 
 // =====================================
+// SINKRONISASI UKURAN KAMERA & CANVAS AR
+// =====================================
+
+function syncArViewport() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    const scene = document.querySelector("a-scene");
+    if (scene) {
+        scene.style.width = w + "px";
+        scene.style.height = h + "px";
+        if (scene.resize) {
+            try { scene.resize(); } catch (e) {}
+        }
+    }
+
+    const canvas = document.querySelector("a-scene canvas");
+    if (canvas) {
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        if (scene && scene.renderer && scene.renderer.setSize) {
+            try {
+                scene.renderer.setSize(w, h, false);
+            } catch (e) {}
+        }
+    }
+
+    const video = document.getElementById("arjs-video") || document.querySelector("video");
+    if (video) {
+        video.style.width = w + "px";
+        video.style.height = h + "px";
+        video.style.top = "0px";
+        video.style.left = "0px";
+        video.style.objectFit = "cover";
+    }
+}
+
+window.addEventListener("resize", syncArViewport);
+window.addEventListener("orientationchange", function () {
+    setTimeout(syncArViewport, 200);
+});
+
+// =====================================
+// TEXT-TO-SPEECH (SUARA PENJELASAN)
+// =====================================
+
+let currentNarrationText = "";
+let isSpeaking = false;
+let speechTimer = null;
+
+function updateSpeakButton(speaking) {
+    const btn = document.getElementById("speak-button");
+    const icon = document.getElementById("speak-icon");
+    const label = document.getElementById("speak-label");
+
+    if (!btn || !icon || !label) return;
+
+    if (speaking) {
+        btn.classList.add("is-speaking");
+        icon.textContent = "⏹️";
+        label.textContent = "Hentikan Suara";
+    } else {
+        btn.classList.remove("is-speaking");
+        icon.textContent = "🔊";
+        label.textContent = "Dengarkan Penjelasan";
+    }
+}
+
+function getIndonesianVoice() {
+    if (!("speechSynthesis" in window)) return null;
+
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) return null;
+
+    return (
+        voices.find(function (v) {
+            return v.lang && v.lang.toLowerCase().includes("id-id");
+        }) ||
+        voices.find(function (v) {
+            return v.lang && v.lang.toLowerCase().startsWith("id");
+        }) ||
+        null
+    );
+}
+
+function stopNarration() {
+    if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    isSpeaking = false;
+    updateSpeakButton(false);
+}
+
+function speakNarration(text) {
+    if (!("speechSynthesis" in window)) {
+        console.warn("Browser tidak mendukung fitur Text-to-Speech.");
+        return;
+    }
+
+    if (!text) return;
+
+    stopNarration();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "id-ID";
+    utterance.rate = 0.98;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+
+    const idVoice = getIndonesianVoice();
+    if (idVoice) {
+        utterance.voice = idVoice;
+    }
+
+    utterance.onstart = function () {
+        isSpeaking = true;
+        updateSpeakButton(true);
+    };
+
+    utterance.onend = function () {
+        isSpeaking = false;
+        updateSpeakButton(false);
+    };
+
+    utterance.onerror = function () {
+        isSpeaking = false;
+        updateSpeakButton(false);
+    };
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function toggleSpeech() {
+    if (isSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+        stopNarration();
+    } else {
+        speakNarration(currentNarrationText);
+    }
+}
+
+if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = function () {
+        getIndonesianVoice();
+    };
+}
+
+// =====================================
 // KOMPONEN ROTASI MODEL 3D
 // MOUSE DAN TOUCHSCREEN
 // =====================================
@@ -129,6 +281,7 @@ AFRAME.registerComponent("drag-rotate", {
         const setupCanvas = () => {
 
             this.canvas = scene.canvas;
+            syncArViewport();
 
             if (!this.canvas) return;
 
@@ -260,6 +413,12 @@ function resetModelRotation(model) {
         z: 0
     });
 
+    const dragComp = model.components && model.components["drag-rotate"];
+    if (dragComp) {
+        dragComp.rotationX = 0;
+        dragComp.rotationY = 0;
+    }
+
 }
 
 // =====================================
@@ -302,8 +461,14 @@ function showModel(modelId) {
     return true;
 }
 
+function setActiveCard(key) {
+    document.querySelectorAll(".explore-card").forEach(function (card) {
+        card.classList.toggle("active-card", card.dataset.key === key);
+    });
+}
+
 // =====================================
-// MENAMPILKAN PANEL INFORMASI
+// MENAMPILKAN PANEL INFORMASI + SUARA OTOMATIS
 // =====================================
 
 function displayInfo(info) {
@@ -318,6 +483,14 @@ function displayInfo(info) {
     text.innerText = info.text;
 
     panel.classList.remove("hidden");
+
+    currentNarrationText = info.text;
+    stopNarration();
+
+    // Jeda singkat agar efek suara klik tidak bertabrakan dengan suara penjelasan
+    speechTimer = setTimeout(function () {
+        speakNarration(currentNarrationText);
+    }, 250);
 }
 
 // =====================================
@@ -338,9 +511,9 @@ function showInfo(layer) {
 
     if (!success) return;
 
-    displayInfo(info);
-
+    setActiveCard(layer);
     playSound("success");
+    displayInfo(info);
 }
 
 // =====================================
@@ -405,9 +578,9 @@ function showLandscape(type) {
         return;
     }
 
-    displayInfo(info);
-
+    setActiveCard(type);
     playSound("success");
+    displayInfo(info);
 
     console.log("Pemandangan ditampilkan:", type);
 }
@@ -417,6 +590,8 @@ function showLandscape(type) {
 // =====================================
 
 function closeInfo() {
+
+    stopNarration();
 
     const panel = document.getElementById("info-panel");
 
@@ -436,6 +611,7 @@ function startExplorer() {
 
     if (!intro || !earthMenu) return;
 
+    syncArViewport();
     playSound("success");
 
     intro.classList.add("intro-exit");
@@ -447,15 +623,47 @@ function startExplorer() {
         earthMenu.classList.remove("hidden");
 
         showModel("earthModel");
+        setActiveCard("bumi");
+        syncArViewport();
 
     }, 800);
 }
 
 // =====================================
-// CEK PEMUATAN MODEL 3D
+// CEK PEMUATAN MODEL 3D & MARKER
 // =====================================
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    syncArViewport();
+
+    const observer = new MutationObserver(function () {
+        const vid = document.getElementById("arjs-video") || document.querySelector("video");
+        if (vid && !vid.dataset.arSynced) {
+            vid.dataset.arSynced = "1";
+            vid.addEventListener("loadedmetadata", syncArViewport);
+            vid.addEventListener("playing", syncArViewport);
+        }
+        syncArViewport();
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    const marker = document.getElementById("hiro-marker");
+    const statusBadge = document.getElementById("ar-status-badge");
+    const statusText = document.getElementById("ar-status-text");
+
+    if (marker) {
+        marker.addEventListener("markerFound", function () {
+            if (statusBadge) statusBadge.classList.add("marker-active");
+            if (statusText) statusText.textContent = "MARKER AKTIF";
+        });
+
+        marker.addEventListener("markerLost", function () {
+            if (statusBadge) statusBadge.classList.remove("marker-active");
+            if (statusText) statusText.textContent = "LIVE AR";
+        });
+    }
 
     allModelIds.forEach(function (id) {
 
@@ -595,6 +803,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (
                 button.id === "start-button" ||
+                button.id === "speak-button" ||
                 button.classList.contains("navigation-button")
             ) {
                 return;
@@ -607,3 +816,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+// Hentikan suara jika tab ditutup atau berpindah halaman
+window.addEventListener("beforeunload", stopNarration);
