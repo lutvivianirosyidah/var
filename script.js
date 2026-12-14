@@ -30,7 +30,6 @@ const earthInfo = {
     }
 };
 
-
 // =====================================
 // MODEL STRUKTUR BUMI
 // =====================================
@@ -42,7 +41,6 @@ const models = {
     intiLuar: "intiLuarModel",
     intiDalam: "intiDalamModel"
 };
-
 
 // =====================================
 // INFORMASI PEMANDANGAN ALAM
@@ -70,7 +68,6 @@ const landscapeInfo = {
     }
 };
 
-
 // =====================================
 // MODEL PEMANDANGAN ALAM
 // =====================================
@@ -81,7 +78,6 @@ const landscapeModels = {
     hutan: "hutanModel",
     airTerjun: "airTerjunModel"
 };
-
 
 // =====================================
 // DAFTAR SEMUA MODEL
@@ -99,12 +95,148 @@ const allModelIds = [
     "airTerjunModel"
 ];
 
+// =====================================
+// KOMPONEN ROTASI MODEL 3D
+// MOUSE DAN TOUCHSCREEN
+// =====================================
+
+AFRAME.registerComponent("drag-rotate", {
+
+    schema: {
+        speed: { type: "number", default: 0.5 },
+        minX: { type: "number", default: -80 },
+        maxX: { type: "number", default: 80 }
+    },
+
+    init: function () {
+
+        this.isDragging = false;
+
+        this.previousX = 0;
+        this.previousY = 0;
+
+        this.rotationX = 0;
+        this.rotationY = 0;
+
+        this.canvas = null;
+
+        this.onPointerDown = this.onPointerDown.bind(this);
+        this.onPointerMove = this.onPointerMove.bind(this);
+        this.onPointerUp = this.onPointerUp.bind(this);
+
+        const scene = this.el.sceneEl;
+
+        const setupCanvas = () => {
+
+            this.canvas = scene.canvas;
+
+            if (!this.canvas) return;
+
+            this.canvas.addEventListener(
+                "pointerdown",
+                this.onPointerDown
+            );
+
+            window.addEventListener(
+                "pointermove",
+                this.onPointerMove
+            );
+
+            window.addEventListener(
+                "pointerup",
+                this.onPointerUp
+            );
+
+            window.addEventListener(
+                "pointercancel",
+                this.onPointerUp
+            );
+        };
+
+        if (scene.canvas) {
+            setupCanvas();
+        } else {
+            scene.addEventListener("renderstart", setupCanvas, {
+                once: true
+            });
+        }
+    },
+
+    onPointerDown: function (event) {
+
+        if (this.el.getAttribute("visible") !== true) return;
+
+        if (event.button !== undefined && event.button !== 0) return;
+
+        this.isDragging = true;
+
+        this.previousX = event.clientX;
+        this.previousY = event.clientY;
+    },
+
+    onPointerMove: function (event) {
+
+        if (!this.isDragging) return;
+
+        if (this.el.getAttribute("visible") !== true) return;
+
+        const deltaX = event.clientX - this.previousX;
+        const deltaY = event.clientY - this.previousY;
+
+        this.previousX = event.clientX;
+        this.previousY = event.clientY;
+
+        this.rotationY += deltaX * this.data.speed;
+        this.rotationX += deltaY * this.data.speed;
+
+        this.rotationX = Math.max(
+            this.data.minX,
+            Math.min(this.data.maxX, this.rotationX)
+        );
+
+        this.el.setAttribute("rotation", {
+            x: this.rotationX,
+            y: this.rotationY,
+            z: 0
+        });
+    },
+
+    onPointerUp: function () {
+        this.isDragging = false;
+    },
+
+    remove: function () {
+
+        if (this.canvas) {
+            this.canvas.removeEventListener(
+                "pointerdown",
+                this.onPointerDown
+            );
+        }
+
+        window.removeEventListener(
+            "pointermove",
+            this.onPointerMove
+        );
+
+        window.removeEventListener(
+            "pointerup",
+            this.onPointerUp
+        );
+
+        window.removeEventListener(
+            "pointercancel",
+            this.onPointerUp
+        );
+    }
+});
 
 // =====================================
-// FUNGSI BANTUAN
+// FUNGSI MENCARI ELEMEN HTML
 // =====================================
 
 function getElement(id) {
+
     const element = document.getElementById(id);
 
     if (!element) {
@@ -114,34 +246,54 @@ function getElement(id) {
     return element;
 }
 
+// =====================================
+// RESET ROTASI MODEL
+// =====================================
+
+function resetModelRotation(model) {
+
+    if (!model) return;
+
+    model.setAttribute("rotation", {
+        x: 0,
+        y: 0,
+        z: 0
+    });
+
+}
 
 // =====================================
 // MENYEMBUNYIKAN SEMUA MODEL
 // =====================================
 
 function hideAllModels() {
-    allModelIds.forEach(function(id) {
+
+    allModelIds.forEach(function (id) {
+
         const model = document.getElementById(id);
 
         if (model) {
             model.setAttribute("visible", false);
         }
-    });
-}
 
+    });
+
+}
 
 // =====================================
 // MENAMPILKAN MODEL PILIHAN
 // =====================================
 
 function showModel(modelId) {
-    hideAllModels();
 
     const selectedModel = getElement(modelId);
 
-    if (!selectedModel) {
-        return false;
-    }
+    if (!selectedModel) return false;
+
+    hideAllModels();
+
+    // Reset posisi rotasi setiap model dipilih
+    resetModelRotation(selectedModel);
 
     selectedModel.setAttribute("visible", true);
 
@@ -150,19 +302,17 @@ function showModel(modelId) {
     return true;
 }
 
-
 // =====================================
 // MENAMPILKAN PANEL INFORMASI
 // =====================================
 
 function displayInfo(info) {
+
     const title = getElement("info-title");
     const text = getElement("info-text");
     const panel = getElement("info-panel");
 
-    if (!title || !text || !panel) {
-        return;
-    }
+    if (!title || !text || !panel) return;
 
     title.innerText = info.title;
     text.innerText = info.text;
@@ -170,12 +320,12 @@ function displayInfo(info) {
     panel.classList.remove("hidden");
 }
 
-
 // =====================================
 // MENAMPILKAN STRUKTUR BUMI
 // =====================================
 
 function showInfo(layer) {
+
     const info = earthInfo[layer];
     const modelId = models[layer];
 
@@ -186,26 +336,23 @@ function showInfo(layer) {
 
     const success = showModel(modelId);
 
-    if (!success) {
-        return;
-    }
+    if (!success) return;
 
     displayInfo(info);
+
     playSound("success");
 }
-
 
 // =====================================
 // MEMBUKA MENU PEMANDANGAN ALAM
 // =====================================
 
 function openLandscapeMenu() {
+
     const earthMenu = getElement("earth-menu");
     const landscapeMenu = getElement("landscape-menu");
 
-    if (!earthMenu || !landscapeMenu) {
-        return;
-    }
+    if (!earthMenu || !landscapeMenu) return;
 
     earthMenu.classList.add("hidden");
     landscapeMenu.classList.remove("hidden");
@@ -216,18 +363,16 @@ function openLandscapeMenu() {
     playSound("success");
 }
 
-
 // =====================================
 // KEMBALI KE MENU STRUKTUR BUMI
 // =====================================
 
 function backToEarthMenu() {
+
     const earthMenu = getElement("earth-menu");
     const landscapeMenu = getElement("landscape-menu");
 
-    if (!earthMenu || !landscapeMenu) {
-        return;
-    }
+    if (!earthMenu || !landscapeMenu) return;
 
     landscapeMenu.classList.add("hidden");
     earthMenu.classList.remove("hidden");
@@ -239,12 +384,12 @@ function backToEarthMenu() {
     playSound("back");
 }
 
-
 // =====================================
 // MENAMPILKAN PEMANDANGAN ALAM
 // =====================================
 
 function showLandscape(type) {
+
     const info = landscapeInfo[type];
     const modelId = landscapeModels[type];
 
@@ -256,7 +401,7 @@ function showLandscape(type) {
     const success = showModel(modelId);
 
     if (!success) {
-        alert("Model pemandangan belum tersedia di index.html.");
+        alert("Model pemandangan belum tersedia. Periksa kembali index.html.");
         return;
     }
 
@@ -267,12 +412,12 @@ function showLandscape(type) {
     console.log("Pemandangan ditampilkan:", type);
 }
 
-
 // =====================================
 // MENUTUP PANEL INFORMASI
 // =====================================
 
 function closeInfo() {
+
     const panel = document.getElementById("info-panel");
 
     if (panel) {
@@ -280,42 +425,40 @@ function closeInfo() {
     }
 }
 
-
 // =====================================
 // MEMULAI EKSPLORASI
 // =====================================
 
 function startExplorer() {
+
     const intro = getElement("intro-screen");
     const earthMenu = getElement("earth-menu");
 
-    if (!intro || !earthMenu) {
-        return;
-    }
+    if (!intro || !earthMenu) return;
 
     playSound("success");
 
     intro.classList.add("intro-exit");
 
-    setTimeout(function() {
+    setTimeout(function () {
+
         intro.style.display = "none";
 
         earthMenu.classList.remove("hidden");
 
-        // Tampilkan model Bumi sebagai tampilan awal
         showModel("earthModel");
 
     }, 800);
 }
 
-
 // =====================================
 // CEK PEMUATAN MODEL 3D
 // =====================================
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
 
-    allModelIds.forEach(function(id) {
+    allModelIds.forEach(function (id) {
+
         const model = document.getElementById(id);
 
         if (!model) {
@@ -323,22 +466,32 @@ document.addEventListener("DOMContentLoaded", function() {
             return;
         }
 
-        model.addEventListener("model-loaded", function() {
-            console.log("MODEL BERHASIL DIMUAT:", id);
+        // Pasang fitur rotasi pada semua model
+        model.setAttribute("drag-rotate", {
+            speed: 0.5
         });
 
-        model.addEventListener("model-error", function(event) {
+        model.addEventListener("model-loaded", function () {
+
+            console.log("MODEL BERHASIL DIMUAT:", id);
+
+        });
+
+        model.addEventListener("model-error", function (event) {
+
             console.error(
                 "MODEL GAGAL DIMUAT:",
                 id,
                 event.detail
             );
+
         });
+
     });
 
     console.log("Earth Explorer AR siap digunakan!");
-});
 
+});
 
 // =====================================
 // SOUND EFFECT
@@ -347,13 +500,14 @@ document.addEventListener("DOMContentLoaded", function() {
 let audioContext = null;
 
 function playSound(type = "click") {
-    try {
-        const AudioContextClass =
-            window.AudioContext || window.webkitAudioContext;
 
-        if (!AudioContextClass) {
-            return;
-        }
+    try {
+
+        const AudioContextClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
 
         if (!audioContext) {
             audioContext = new AudioContextClass();
@@ -364,6 +518,7 @@ function playSound(type = "click") {
         }
 
         const sounds = {
+
             click: {
                 start: 650,
                 end: 420,
@@ -381,6 +536,7 @@ function playSound(type = "click") {
                 end: 300,
                 duration: 0.12
             }
+
         };
 
         const sound = sounds[type] || sounds.click;
@@ -421,22 +577,22 @@ function playSound(type = "click") {
         oscillator.stop(now + sound.duration);
 
     } catch (error) {
+
         console.warn("Sound tidak dapat diputar:", error);
+
     }
 }
-
 
 // =====================================
 // EFEK SUARA TOMBOL
 // =====================================
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
 
-    document.querySelectorAll("button").forEach(function(button) {
+    document.querySelectorAll("button").forEach(function (button) {
 
-        button.addEventListener("click", function() {
+        button.addEventListener("click", function () {
 
-            // Hindari suara klik ganda pada tombol navigasi
             if (
                 button.id === "start-button" ||
                 button.classList.contains("navigation-button")
@@ -445,6 +601,7 @@ document.addEventListener("DOMContentLoaded", function() {
             }
 
             playSound("click");
+
         });
 
     });

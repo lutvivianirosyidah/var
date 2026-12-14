@@ -15,6 +15,24 @@
 
     <!-- AR.JS -->
     <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+
+    <!-- Pengaturan renderer dan pemeriksaan model -->
+    <script>
+        AFRAME.registerComponent("model-monitor", {
+            init: function () {
+                const el = this.el;
+                const modelName = el.id;
+
+                el.addEventListener("model-loaded", function () {
+                    console.log("✅ Model berhasil dimuat:", modelName);
+                });
+
+                el.addEventListener("model-error", function (event) {
+                    console.error("❌ Model gagal dimuat:", modelName, event.detail);
+                });
+            }
+        });
+    </script>
 </head>
 
 <body>
@@ -87,91 +105,187 @@
         </div>
     </section>
 
-
     <!-- =================================
          AR CAMERA
     ================================== -->
 
-  <a-scene
-    embedded
-    vr-mode-ui="enabled: false"
-    renderer="alpha: true; colorManagement: true"
-    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;">
+    <a-scene
+        embedded
+        vr-mode-ui="enabled: false"
+        renderer="
+            alpha: true;
+            antialias: true;
+            colorManagement: true;
+            logarithmicDepthBuffer: true;
+            precision: medium;
+        "
+        arjs="
+            sourceType: webcam;
+            debugUIEnabled: false;
+            trackingMethod: best;
+        "
+    >
 
-        <a-marker preset="hiro">
+        <!-- ASSETS MODEL 3D -->
 
-            <!-- MODEL STRUKTUR BUMI -->
+        <a-assets timeout="60000">
+
+            <!-- STRUKTUR BUMI -->
+
+            <a-asset-item
+                id="bumiAsset"
+                src="assets/models/bumi_utuh.glb">
+            </a-asset-item>
+
+            <a-asset-item
+                id="kerakAsset"
+                src="assets/models/kerak_bumi.glb">
+            </a-asset-item>
+
+            <a-asset-item
+                id="mantelAsset"
+                src="assets/models/mantel_bumi.glb">
+            </a-asset-item>
+
+            <a-asset-item
+                id="intiLuarAsset"
+                src="assets/models/inti_luar.glb">
+            </a-asset-item>
+
+            <a-asset-item
+                id="intiDalamAsset"
+                src="assets/models/inti_dalam.glb">
+            </a-asset-item>
+
+            <!-- PEMANDANGAN ALAM -->
+
+            <a-asset-item
+                id="pantaiAsset"
+                src="assets/models/pantai.glb">
+            </a-asset-item>
+
+            <a-asset-item
+                id="gunungAsset"
+                src="assets/models/gunung.glb">
+            </a-asset-item>
+
+            <a-asset-item
+                id="hutanAsset"
+                src="assets/models/hutan.glb">
+            </a-asset-item>
+
+            <a-asset-item
+                id="airTerjunAsset"
+                src="assets/models/air_terjun.glb">
+            </a-asset-item>
+
+        </a-assets>
+
+        <!-- MARKER HIRO DENGAN SMOOTHING -->
+
+        <a-marker
+            preset="hiro"
+            smooth="true"
+            smoothCount="8"
+            smoothTolerance="0.01"
+            smoothThreshold="4"
+            emitevents="true"
+        >
+
+            <!-- MODEL BUMI UTUH -->
 
             <a-entity
                 id="earthModel"
-                gltf-model="url(assets/models/bumi_utuh.glb)"
+                gltf-model="#bumiAsset"
+                model-monitor
                 position="0 0.5 0"
                 scale="0.5 0.5 0.5"
                 visible="true">
             </a-entity>
 
+            <!-- MODEL KERAK BUMI -->
+
             <a-entity
                 id="kerakModel"
-                gltf-model="url(assets/models/kerak_bumi.glb)"
+                gltf-model="#kerakAsset"
+                model-monitor
                 position="0 0.5 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
             </a-entity>
+
+            <!-- MODEL MANTEL BUMI -->
 
             <a-entity
                 id="mantelModel"
-                gltf-model="url(assets/models/mantel_bumi.glb)"
+                gltf-model="#mantelAsset"
+                model-monitor
                 position="0 0.5 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
             </a-entity>
+
+            <!-- MODEL INTI LUAR -->
 
             <a-entity
                 id="intiLuarModel"
-                gltf-model="url(assets/models/inti_luar.glb)"
+                gltf-model="#intiLuarAsset"
+                model-monitor
                 position="0 0.5 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
             </a-entity>
+
+            <!-- MODEL INTI DALAM -->
 
             <a-entity
                 id="intiDalamModel"
-                gltf-model="url(assets/models/inti_dalam.glb)"
+                gltf-model="#intiDalamAsset"
+                model-monitor
                 position="0 0.5 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
             </a-entity>
 
-
-            <!-- MODEL PEMANDANGAN ALAM -->
+            <!-- MODEL PANTAI -->
 
             <a-entity
                 id="pantaiModel"
-                gltf-model="url(assets/models/pantai.glb)"
+                gltf-model="#pantaiAsset"
+                model-monitor
                 position="0 0 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
             </a-entity>
+
+            <!-- MODEL PEGUNUNGAN -->
 
             <a-entity
                 id="pegununganModel"
-                gltf-model="url(assets/models/pegunungan.glb)"
+                gltf-model="#gunungAsset"
+                model-monitor
                 position="0 0 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
             </a-entity>
+
+            <!-- MODEL HUTAN -->
 
             <a-entity
                 id="hutanModel"
-                gltf-model="url(assets/models/hutan.glb)"
+                gltf-model="#hutanAsset"
+                model-monitor
                 position="0 0 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
             </a-entity>
 
+            <!-- MODEL AIR TERJUN -->
+
             <a-entity
                 id="airTerjunModel"
-                gltf-model="url(assets/models/air_terjun.glb)"
+                gltf-model="#airTerjunAsset"
+                model-monitor
                 position="0 0 0"
                 scale="0.5 0.5 0.5"
                 visible="false">
@@ -179,16 +293,18 @@
 
         </a-marker>
 
+        <!-- CAMERA -->
+
         <a-entity camera></a-entity>
 
     </a-scene>
-
 
     <!-- =================================
          HEADER AR
     ================================== -->
 
     <header class="judul">
+
         <div class="judul-icon">🌎</div>
 
         <div>
@@ -200,8 +316,8 @@
             <span class="status-dot"></span>
             LIVE AR
         </span>
-    </header>
 
+    </header>
 
     <!-- =================================
          MENU STRUKTUR BUMI
@@ -277,12 +393,16 @@
         <button
             class="navigation-button"
             onclick="openLandscapeMenu()">
+
             <span>🌿</span>
+
             <span>
                 <strong>Explore Nature</strong>
                 <small>Lanjutkan ke Pemandangan Alam</small>
             </span>
+
             <span class="navigation-arrow">→</span>
+
         </button>
 
         <div class="menu-footer">
@@ -290,7 +410,6 @@
         </div>
 
     </section>
-
 
     <!-- =================================
          MENU PEMANDANGAN ALAM
@@ -358,11 +477,14 @@
         <button
             class="navigation-button back-button"
             onclick="backToEarthMenu()">
+
             <span>←</span>
+
             <span>
                 <strong>Kembali ke Struktur Bumi</strong>
                 <small>Jelajahi lapisan planet kita</small>
             </span>
+
         </button>
 
         <div class="menu-footer">
@@ -370,7 +492,6 @@
         </div>
 
     </section>
-
 
     <!-- =================================
          PANEL INFORMASI
@@ -390,23 +511,26 @@
         </div>
 
         <div class="info-content">
+
             <span class="info-label">DISCOVER MORE</span>
 
             <h3 id="info-title"></h3>
 
             <p id="info-text"></p>
+
         </div>
 
         <div class="info-footer">
+
             <span>LEARN • DISCOVER • EXPLORE</span>
 
             <button onclick="closeInfo()">
                 Tutup informasi
             </button>
+
         </div>
 
     </section>
-
 
     <!-- =================================
          JAVASCRIPT
