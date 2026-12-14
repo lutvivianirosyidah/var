@@ -174,234 +174,226 @@
     </a-scene>
 
     <!-- =================================
-         HEADER AR
+         UI OVERLAY AR
     ================================== -->
 
-    <header class="judul">
+    <div id="ar-ui-layer">
 
-        <div class="judul-icon">🌎</div>
+        <header class="judul">
 
-        <div>
-            <h2>Earth Explorer AR</h2>
-            <p>Arahkan kamera ke marker Hiro</p>
-        </div>
-
-        <span id="ar-status-badge" class="ar-status">
-            <span class="status-dot"></span>
-            <span id="ar-status-text">LIVE AR</span>
-        </span>
-
-    </header>
-
-    <!-- =================================
-         MENU STRUKTUR BUMI
-    ================================== -->
-
-    <section id="earth-menu" class="explore-menu hidden">
-
-        <div class="menu-topline">
-            <span>01 — PLANET EARTH</span>
-            <span>EXPLORE</span>
-        </div>
-
-        <div class="menu-heading">
-            <span class="menu-icon">🌍</span>
+            <div class="judul-icon">🌎</div>
 
             <div>
-                <h3>Explore the Earth</h3>
-                <p>Kenali planet tempat kita tinggal</p>
+                <h2>Earth Explorer AR</h2>
+                <p>Arahkan kamera ke marker Hiro</p>
             </div>
-        </div>
 
-        <p class="menu-intro">
-            Jelajahi bagian-bagian penyusun Bumi dan
-            pelajari karakteristik setiap lapisannya.
-        </p>
-
-        <div class="menu-divider"></div>
-
-        <div class="menu-card-grid">
-
-            <button class="explore-card" data-key="bumi" onclick="showInfo('bumi')">
-                <span class="card-icon">🌎</span>
-                <span class="card-number">01</span>
-                <strong>Bumi Utuh</strong>
-                <small>Mengenal planet Bumi secara keseluruhan</small>
-                <span class="card-arrow">↗</span>
-            </button>
-
-            <button class="explore-card" data-key="kerak" onclick="showInfo('kerak')">
-                <span class="card-icon">🪨</span>
-                <span class="card-number">02</span>
-                <strong>Kerak Bumi</strong>
-                <small>Lapisan terluar tempat kehidupan</small>
-                <span class="card-arrow">↗</span>
-            </button>
-
-            <button class="explore-card" data-key="mantel" onclick="showInfo('mantel')">
-                <span class="card-icon">🔥</span>
-                <span class="card-number">03</span>
-                <strong>Mantel Bumi</strong>
-                <small>Lapisan batuan panas di bawah kerak</small>
-                <span class="card-arrow">↗</span>
-            </button>
-
-            <button class="explore-card" data-key="intiLuar" onclick="showInfo('intiLuar')">
-                <span class="card-icon">🧲</span>
-                <span class="card-number">04</span>
-                <strong>Inti Luar</strong>
-                <small>Lapisan logam cair Bumi</small>
-                <span class="card-arrow">↗</span>
-            </button>
-
-            <button class="explore-card" data-key="intiDalam" onclick="showInfo('intiDalam')">
-                <span class="card-icon">💎</span>
-                <span class="card-number">05</span>
-                <strong>Inti Dalam</strong>
-                <small>Bagian terdalam planet kita</small>
-                <span class="card-arrow">↗</span>
-            </button>
-
-        </div>
-
-        <button class="navigation-button" onclick="openLandscapeMenu()">
-            <span>🌿</span>
-            <span>
-                <strong>Explore Nature</strong>
-                <small>Lanjutkan ke Pemandangan Alam</small>
+            <span id="ar-status-badge" class="ar-status">
+                <span class="status-dot"></span>
+                <span id="ar-status-text">LIVE AR</span>
             </span>
-            <span class="navigation-arrow">→</span>
-        </button>
 
-        <div class="menu-footer">
-            EARTH EXPLORER AR <span>•</span> 01 / 02
-        </div>
+        </header>
 
-    </section>
+        <section id="earth-menu" class="explore-menu hidden">
 
-    <!-- =================================
-         MENU PEMANDANGAN ALAM
-    ================================== -->
-
-    <section id="landscape-menu" class="explore-menu hidden">
-
-        <div class="menu-topline">
-            <span>02 — NATURE & ECOSYSTEMS</span>
-            <span>DISCOVER</span>
-        </div>
-
-        <div class="menu-heading">
-            <span class="menu-icon">🌿</span>
-
-            <div>
-                <h3>Our Living Planet</h3>
-                <p>Explore the beauty of nature</p>
+            <div class="menu-topline">
+                <span>01 — PLANET EARTH</span>
+                <span>EXPLORE</span>
             </div>
-        </div>
 
-        <p class="menu-intro">
-            Temukan berbagai pemandangan alam yang
-            memperlihatkan keindahan dan kekayaan Bumi.
-        </p>
+            <div class="menu-heading">
+                <span class="menu-icon">🌍</span>
 
-        <div class="menu-divider"></div>
+                <div>
+                    <h3>Explore the Earth</h3>
+                    <p>Kenali planet tempat kita tinggal</p>
+                </div>
+            </div>
 
-        <div class="menu-card-grid landscape-grid">
+            <p class="menu-intro">
+                Jelajahi bagian-bagian penyusun Bumi dan
+                pelajari karakteristik setiap lapisannya.
+            </p>
 
-            <button class="explore-card" data-key="pantai" onclick="showLandscape('pantai')">
-                <span class="card-icon">🏝️</span>
-                <span class="card-number">01</span>
-                <strong>Pantai</strong>
-                <small>Keindahan pertemuan darat dan laut</small>
-                <span class="card-arrow">↗</span>
+            <div class="menu-divider"></div>
+
+            <div class="menu-card-grid">
+
+                <button class="explore-card" data-key="bumi" onclick="showInfo('bumi')">
+                    <span class="card-icon">🌎</span>
+                    <span class="card-number">01</span>
+                    <strong>Bumi Utuh</strong>
+                    <small>Mengenal planet Bumi secara keseluruhan</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="explore-card" data-key="kerak" onclick="showInfo('kerak')">
+                    <span class="card-icon">🪨</span>
+                    <span class="card-number">02</span>
+                    <strong>Kerak Bumi</strong>
+                    <small>Lapisan terluar tempat kehidupan</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="explore-card" data-key="mantel" onclick="showInfo('mantel')">
+                    <span class="card-icon">🔥</span>
+                    <span class="card-number">03</span>
+                    <strong>Mantel Bumi</strong>
+                    <small>Lapisan batuan panas di bawah kerak</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="explore-card" data-key="intiLuar" onclick="showInfo('intiLuar')">
+                    <span class="card-icon">🧲</span>
+                    <span class="card-number">04</span>
+                    <strong>Inti Luar</strong>
+                    <small>Lapisan logam cair Bumi</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="explore-card" data-key="intiDalam" onclick="showInfo('intiDalam')">
+                    <span class="card-icon">💎</span>
+                    <span class="card-number">05</span>
+                    <strong>Inti Dalam</strong>
+                    <small>Bagian terdalam planet kita</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+            </div>
+
+            <button class="navigation-button" onclick="openLandscapeMenu()">
+                <span>🌿</span>
+                <span>
+                    <strong>Explore Nature</strong>
+                    <small>Lanjutkan ke Pemandangan Alam</small>
+                </span>
+                <span class="navigation-arrow">→</span>
             </button>
 
-            <button class="explore-card" data-key="pegunungan" onclick="showLandscape('pegunungan')">
-                <span class="card-icon">⛰️</span>
-                <span class="card-number">02</span>
-                <strong>Pegunungan</strong>
-                <small>Keindahan alam di dataran tinggi</small>
-                <span class="card-arrow">↗</span>
+            <div class="menu-footer">
+                EARTH EXPLORER AR <span>•</span> 01 / 02
+            </div>
+
+        </section>
+
+        <section id="landscape-menu" class="explore-menu hidden">
+
+            <div class="menu-topline">
+                <span>02 — NATURE & ECOSYSTEMS</span>
+                <span>DISCOVER</span>
+            </div>
+
+            <div class="menu-heading">
+                <span class="menu-icon">🌿</span>
+
+                <div>
+                    <h3>Our Living Planet</h3>
+                    <p>Explore the beauty of nature</p>
+                </div>
+            </div>
+
+            <p class="menu-intro">
+                Temukan berbagai pemandangan alam yang
+                memperlihatkan keindahan dan kekayaan Bumi.
+            </p>
+
+            <div class="menu-divider"></div>
+
+            <div class="menu-card-grid landscape-grid">
+
+                <button class="explore-card" data-key="pantai" onclick="showLandscape('pantai')">
+                    <span class="card-icon">🏝️</span>
+                    <span class="card-number">01</span>
+                    <strong>Pantai</strong>
+                    <small>Keindahan pertemuan darat dan laut</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="explore-card" data-key="pegunungan" onclick="showLandscape('pegunungan')">
+                    <span class="card-icon">⛰️</span>
+                    <span class="card-number">02</span>
+                    <strong>Pegunungan</strong>
+                    <small>Keindahan alam di dataran tinggi</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="explore-card" data-key="hutan" onclick="showLandscape('hutan')">
+                    <span class="card-icon">🌳</span>
+                    <span class="card-number">03</span>
+                    <strong>Hutan</strong>
+                    <small>Rumah bagi beragam makhluk hidup</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="explore-card" data-key="airTerjun" onclick="showLandscape('airTerjun')">
+                    <span class="card-icon">🏞️</span>
+                    <span class="card-number">04</span>
+                    <strong>Air Terjun</strong>
+                    <small>Aliran air dari ketinggian</small>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+            </div>
+
+            <button class="navigation-button back-button" onclick="backToEarthMenu()">
+                <span>←</span>
+                <span>
+                    <strong>Kembali ke Struktur Bumi</strong>
+                    <small>Jelajahi lapisan planet kita</small>
+                </span>
             </button>
 
-            <button class="explore-card" data-key="hutan" onclick="showLandscape('hutan')">
-                <span class="card-icon">🌳</span>
-                <span class="card-number">03</span>
-                <strong>Hutan</strong>
-                <small>Rumah bagi beragam makhluk hidup</small>
-                <span class="card-arrow">↗</span>
-            </button>
+            <div class="menu-footer">
+                EARTH EXPLORER AR <span>•</span> 02 / 02
+            </div>
 
-            <button class="explore-card" data-key="airTerjun" onclick="showLandscape('airTerjun')">
-                <span class="card-icon">🏞️</span>
-                <span class="card-number">04</span>
-                <strong>Air Terjun</strong>
-                <small>Aliran air dari ketinggian</small>
-                <span class="card-arrow">↗</span>
-            </button>
+        </section>
 
-        </div>
+        <section id="info-panel" class="info-card hidden">
 
-        <button class="navigation-button back-button" onclick="backToEarthMenu()">
-            <span>←</span>
-            <span>
-                <strong>Kembali ke Struktur Bumi</strong>
-                <small>Jelajahi lapisan planet kita</small>
-            </span>
-        </button>
+            <div class="info-topline">
+                <span>EARTH EXPLORER</span>
 
-        <div class="menu-footer">
-            EARTH EXPLORER AR <span>•</span> 02 / 02
-        </div>
+                <button
+                    class="info-close"
+                    onclick="closeInfo()"
+                    aria-label="Tutup informasi">
+                    ✕
+                </button>
+            </div>
 
-    </section>
+            <div class="info-content">
 
-    <!-- =================================
-         PANEL INFORMASI
-    ================================== -->
+                <span class="info-label">DISCOVER MORE</span>
 
-    <section id="info-panel" class="info-card hidden">
+                <h3 id="info-title"></h3>
 
-        <div class="info-topline">
-            <span>EARTH EXPLORER</span>
+                <p id="info-text"></p>
 
-            <button
-                class="info-close"
-                onclick="closeInfo()"
-                aria-label="Tutup informasi">
-                ✕
-            </button>
-        </div>
+                <button
+                    id="speak-button"
+                    type="button"
+                    onclick="toggleSpeech()">
+                    <span id="speak-icon">🔊</span>
+                    <span id="speak-label">Dengarkan Penjelasan</span>
+                </button>
 
-        <div class="info-content">
+            </div>
 
-            <span class="info-label">DISCOVER MORE</span>
+            <div class="info-footer">
 
-            <h3 id="info-title"></h3>
+                <span>LEARN • DISCOVER • EXPLORE</span>
 
-            <p id="info-text"></p>
+                <button type="button" onclick="closeInfo()">
+                    Tutup informasi
+                </button>
 
-            <button
-                id="speak-button"
-                type="button"
-                onclick="toggleSpeech()">
-                <span id="speak-icon">🔊</span>
-                <span id="speak-label">Dengarkan Penjelasan</span>
-            </button>
+            </div>
 
-        </div>
+        </section>
 
-        <div class="info-footer">
-
-            <span>LEARN • DISCOVER • EXPLORE</span>
-
-            <button type="button" onclick="closeInfo()">
-                Tutup informasi
-            </button>
-
-        </div>
-
-    </section>
+    </div>
 
     <!-- =================================
          JAVASCRIPT

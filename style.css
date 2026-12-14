@@ -100,6 +100,22 @@ a-scene canvas:active {
 }
 
 /* =========================================
+   UI OVERLAY AR (SELALU DI ATAS KAMERA)
+========================================= */
+
+#ar-ui-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+}
+
+#ar-ui-layer .explore-menu,
+#ar-ui-layer .info-card {
+    pointer-events: auto;
+}
+
+/* =========================================
    HEADER AR
 ========================================= */
 
@@ -566,7 +582,6 @@ a-scene canvas:active {
     transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Inti Dalam melebar penuh 2 kolom agar tidak ganjil sendiri */
 .explore-card[data-key="intiDalam"] {
     grid-column: 1 / -1;
     flex-direction: row;
@@ -710,7 +725,7 @@ a-scene canvas:active {
 }
 
 /* =========================================
-   INFORMATION PANEL (UKURAN & POSISI BAWAH TETAP)
+   INFORMATION PANEL (RAMPING DI BAWAH, TENGAH LEGA UNTUK 3D)
 ========================================= */
 
 .info-card {

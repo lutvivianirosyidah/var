@@ -451,7 +451,6 @@ function showModel(modelId) {
 
     hideAllModels();
 
-    // Reset posisi rotasi setiap model dipilih
     resetModelRotation(selectedModel);
 
     selectedModel.setAttribute("visible", true);
@@ -487,7 +486,6 @@ function displayInfo(info) {
     currentNarrationText = info.text;
     stopNarration();
 
-    // Jeda singkat agar efek suara klik tidak bertabrakan dengan suara penjelasan
     speechTimer = setTimeout(function () {
         speakNarration(currentNarrationText);
     }, 250);
@@ -674,7 +672,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Pasang fitur rotasi pada semua model
         model.setAttribute("drag-rotate", {
             speed: 0.5
         });
