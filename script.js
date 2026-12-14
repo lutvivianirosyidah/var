@@ -109,20 +109,12 @@ function syncArViewport() {
     if (scene) {
         scene.style.width = w + "px";
         scene.style.height = h + "px";
-        if (scene.resize) {
-            try { scene.resize(); } catch (e) {}
-        }
     }
 
     const canvas = document.querySelector("a-scene canvas");
     if (canvas) {
         canvas.style.width = w + "px";
         canvas.style.height = h + "px";
-        if (scene && scene.renderer && scene.renderer.setSize) {
-            try {
-                scene.renderer.setSize(w, h, false);
-            } catch (e) {}
-        }
     }
 
     const video = document.getElementById("arjs-video") || document.querySelector("video");
@@ -137,7 +129,7 @@ function syncArViewport() {
 
 window.addEventListener("resize", syncArViewport);
 window.addEventListener("orientationchange", function () {
-    setTimeout(syncArViewport, 200);
+    setTimeout(syncArViewport, 250);
 });
 
 // =====================================
@@ -146,7 +138,6 @@ window.addEventListener("orientationchange", function () {
 
 let currentNarrationText = "";
 let isSpeaking = false;
-let speechTimer = null;
 
 function updateSpeakButton(speaking) {
     const btn = document.getElementById("speak-button");
@@ -184,20 +175,17 @@ function getIndonesianVoice() {
 }
 
 function stopNarration() {
-    if (speechTimer) {
-        clearTimeout(speechTimer);
-        speechTimer = null;
-    }
-
     if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+        try {
+            window.speechSynthesis.cancel();
+        } catch (e) {}
     }
 
     isSpeaking = false;
     updateSpeakButton(false);
 }
 
-function speakNarration(text, shouldAutoPlay = true) {
+function speakNarration(text) {
     if (!("speechSynthesis" in window)) {
         console.warn("Browser tidak mendukung fitur Text-to-Speech.");
         return;
@@ -207,35 +195,39 @@ function speakNarration(text, shouldAutoPlay = true) {
 
     stopNarration();
 
-    if (!shouldAutoPlay) return;
+    try {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "id-ID";
+        utterance.rate = 0.98;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "id-ID";
-    utterance.rate = 0.98;
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
+        const idVoice = getIndonesianVoice();
+        if (idVoice) {
+            utterance.voice = idVoice;
+        }
 
-    const idVoice = getIndonesianVoice();
-    if (idVoice) {
-        utterance.voice = idVoice;
+        utterance.onstart = function () {
+            isSpeaking = true;
+            updateSpeakButton(true);
+        };
+
+        utterance.onend = function () {
+            isSpeaking = false;
+            updateSpeakButton(false);
+        };
+
+        utterance.onerror = function () {
+            isSpeaking = false;
+            updateSpeakButton(false);
+        };
+
+        window.speechSynthesis.speak(utterance);
+    } catch (err) {
+        isSpeaking = false;
+        updateSpeakButton(false);
+        console.warn("Gagal memutar suara:", err);
     }
-
-    utterance.onstart = function () {
-        isSpeaking = true;
-        updateSpeakButton(true);
-    };
-
-    utterance.onend = function () {
-        isSpeaking = false;
-        updateSpeakButton(false);
-    };
-
-    utterance.onerror = function () {
-        isSpeaking = false;
-        updateSpeakButton(false);
-    };
-
-    window.speechSynthesis.speak(utterance);
 }
 
 function toggleSpeech() {
@@ -247,7 +239,7 @@ function toggleSpeech() {
     if (isSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking)) {
         stopNarration();
     } else {
-        speakNarration(currentNarrationText, true);
+        speakNarration(currentNarrationText);
     }
 }
 
@@ -327,7 +319,7 @@ AFRAME.registerComponent("drag-rotate", {
 
     onPointerDown: function (event) {
 
-        if (this.el.getAttribute("visible") !== true) return;
+        if (!Boolean(this.el.getAttribute("visible"))) return;
 
         if (event.button !== undefined && event.button !== 0) return;
 
@@ -341,7 +333,7 @@ AFRAME.registerComponent("drag-rotate", {
 
         if (!this.isDragging) return;
 
-        if (this.el.getAttribute("visible") !== true) return;
+        if (!Boolean(this.el.getAttribute("visible"))) return;
 
         const deltaX = event.clientX - this.previousX;
         const deltaY = event.clientY - this.previousY;
@@ -477,10 +469,10 @@ function setActiveCard(key) {
 }
 
 // =====================================
-// MENAMPILKAN PANEL INFORMASI + SUARA OTOMATIS
+// MENAMPILKAN PANEL INFORMASI
 // =====================================
 
-function displayInfo(info, autoSpeak = true) {
+function displayInfo(info) {
 
     const title = getElement("info-title");
     const text = getElement("info-text");
@@ -495,19 +487,13 @@ function displayInfo(info, autoSpeak = true) {
 
     currentNarrationText = info.text;
     stopNarration();
-
-    if (autoSpeak) {
-        speechTimer = setTimeout(function () {
-            speakNarration(currentNarrationText, true);
-        }, 250);
-    }
 }
 
 // =====================================
 // MENAMPILKAN STRUKTUR BUMI
 // =====================================
 
-function showInfo(layer, autoSpeak = true) {
+function showInfo(layer) {
 
     const info = earthInfo[layer];
     const modelId = models[layer];
@@ -526,7 +512,7 @@ function showInfo(layer, autoSpeak = true) {
 
     setActiveCard(layer);
     playSound("success");
-    displayInfo(info, autoSpeak);
+    displayInfo(info);
 }
 
 // =====================================
@@ -582,7 +568,7 @@ function backToEarthMenu() {
 // MENAMPILKAN PEMANDANGAN ALAM
 // =====================================
 
-function showLandscape(type, autoSpeak = true) {
+function showLandscape(type) {
 
     const info = landscapeInfo[type];
     const modelId = landscapeModels[type];
@@ -604,7 +590,7 @@ function showLandscape(type, autoSpeak = true) {
 
     setActiveCard(type);
     playSound("success");
-    displayInfo(info, autoSpeak);
+    displayInfo(info);
 
     console.log("Pemandangan ditampilkan:", type);
 }
@@ -651,6 +637,7 @@ function startExplorer() {
 
         showModel("earthModel");
         setActiveCard("bumi");
+        displayInfo(earthInfo.bumi);
         syncArViewport();
 
     }, 800);
@@ -697,12 +684,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 const info = landscapeInfo[activeKey] || landscapeInfo.pantai;
                 const modelId = landscapeModels[activeKey] || "pantaiModel";
                 showModel(modelId);
-                displayInfo(info, true);
+                displayInfo(info);
             } else {
                 const info = earthInfo[activeKey] || earthInfo.bumi;
                 const modelId = models[activeKey] || "earthModel";
                 showModel(modelId);
-                displayInfo(info, true);
+                displayInfo(info);
             }
         });
 

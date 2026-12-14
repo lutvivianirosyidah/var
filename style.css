@@ -29,10 +29,8 @@
 
 html,
 body {
-    width: 100vw;
-    height: 100vh;
-    min-width: 100vw;
-    min-height: 100vh;
+    width: 100%;
+    height: 100%;
     font-family: "Segoe UI", Arial, sans-serif;
     color: var(--white);
     background: var(--navy-dark);
@@ -51,10 +49,8 @@ video {
     right: 0 !important;
     bottom: 0 !important;
     display: block !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    min-width: 100vw !important;
-    min-height: 100vh !important;
+    width: 100% !important;
+    height: 100% !important;
     max-width: none !important;
     max-height: none !important;
     object-fit: cover !important;
@@ -68,10 +64,8 @@ a-scene {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    min-width: 100vw !important;
-    min-height: 100vh !important;
+    width: 100% !important;
+    height: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
     background: transparent !important;
@@ -82,10 +76,8 @@ a-scene canvas {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    min-width: 100vw !important;
-    min-height: 100vh !important;
+    width: 100% !important;
+    height: 100% !important;
     background: transparent !important;
     touch-action: none;
     cursor: grab;
@@ -932,16 +924,6 @@ a-scene canvas:active {
 ========================================= */
 
 @media (max-width: 820px) {
-    .info-card {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        top: auto;
-        max-height: 25vh;
-        padding: 10px 14px;
-        border-radius: 15px;
-    }
-
     .explore-menu {
         left: 12px;
         right: 12px;
@@ -949,9 +931,19 @@ a-scene canvas:active {
         bottom: 12px;
         width: auto;
         max-width: none;
-        max-height: 30vh;
+        max-height: 28vh;
         padding: 12px;
         border-radius: 16px;
+    }
+
+    .info-card {
+        left: 12px;
+        right: 12px;
+        bottom: calc(28vh + 20px);
+        top: auto;
+        max-height: 24vh;
+        padding: 10px 14px;
+        border-radius: 15px;
     }
 }
 
