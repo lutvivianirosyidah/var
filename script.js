@@ -98,38 +98,34 @@ let activeKey = "bumi";
 let activeMode = "earth"; // "earth" | "landscape"
 
 // =====================================
-// SINKRONISASI UKURAN KAMERA & CANVAS AR
+// SINKRONISASI RINGAN VIDEO KAMERA
 // =====================================
 
-function syncArViewport() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    const scene = document.querySelector("a-scene");
-    if (scene) {
-        scene.style.width = w + "px";
-        scene.style.height = h + "px";
-    }
-
-    const canvas = document.querySelector("a-scene canvas");
-    if (canvas) {
-        canvas.style.width = w + "px";
-        canvas.style.height = h + "px";
-    }
-
+function syncCameraVideo() {
     const video = document.getElementById("arjs-video") || document.querySelector("video");
-    if (video) {
-        video.style.width = w + "px";
-        video.style.height = h + "px";
-        video.style.top = "0px";
-        video.style.left = "0px";
-        video.style.objectFit = "cover";
-    }
+    if (!video) return;
+
+    video.style.objectFit = "cover";
+    video.style.objectPosition = "center center";
 }
 
-window.addEventListener("resize", syncArViewport);
+function attachVideoListeners() {
+    const video = document.getElementById("arjs-video") || document.querySelector("video");
+    if (!video || video.dataset.arBound) return;
+
+    video.dataset.arBound = "1";
+    video.addEventListener("loadedmetadata", syncCameraVideo);
+    video.addEventListener("playing", function () {
+        syncCameraVideo();
+        const guideText = document.getElementById("ar-guide-text");
+        if (guideText && guideText.textContent.toLowerCase().includes("loading")) {
+            guideText.textContent = "Arahkan kamera ke marker Hiro";
+        }
+    });
+}
+
 window.addEventListener("orientationchange", function () {
-    setTimeout(syncArViewport, 250);
+    setTimeout(syncCameraVideo, 250);
 });
 
 // =====================================
@@ -193,9 +189,11 @@ function speakNarration(text) {
 
     if (!text) return;
 
-    stopNarration();
-
     try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+        }
+
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "id-ID";
         utterance.rate = 0.98;
@@ -222,6 +220,8 @@ function speakNarration(text) {
             updateSpeakButton(false);
         };
 
+        isSpeaking = true;
+        updateSpeakButton(true);
         window.speechSynthesis.speak(utterance);
     } catch (err) {
         isSpeaking = false;
@@ -283,7 +283,8 @@ AFRAME.registerComponent("drag-rotate", {
         const setupCanvas = () => {
 
             this.canvas = scene.canvas;
-            syncArViewport();
+            attachVideoListeners();
+            syncCameraVideo();
 
             if (!this.canvas) return;
 
@@ -621,7 +622,8 @@ function startExplorer() {
 
     if (!intro || !earthMenu) return;
 
-    syncArViewport();
+    attachVideoListeners();
+    syncCameraVideo();
     playSound("success");
 
     intro.classList.add("intro-exit");
@@ -638,9 +640,10 @@ function startExplorer() {
         showModel("earthModel");
         setActiveCard("bumi");
         displayInfo(earthInfo.bumi);
-        syncArViewport();
+        attachVideoListeners();
+        syncCameraVideo();
 
-    }, 800);
+    }, 500);
 }
 
 // =====================================
@@ -649,25 +652,20 @@ function startExplorer() {
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    syncArViewport();
+    attachVideoListeners();
+    syncCameraVideo();
 
-    const observer = new MutationObserver(function () {
-        const vid = document.getElementById("arjs-video") || document.querySelector("video");
-        if (vid && !vid.dataset.arSynced) {
-            vid.dataset.arSynced = "1";
-            vid.addEventListener("loadedmetadata", syncArViewport);
-            vid.addEventListener("playing", function () {
-                syncArViewport();
-                const guideText = document.getElementById("ar-guide-text");
-                if (guideText && guideText.textContent.includes("loading")) {
-                    guideText.textContent = "Arahkan kamera ke marker Hiro";
-                }
-            });
+    const checkVideoInterval = setInterval(function () {
+        attachVideoListeners();
+        if (document.getElementById("arjs-video") || document.querySelector("video")) {
+            syncCameraVideo();
+            clearInterval(checkVideoInterval);
         }
-        syncArViewport();
-    });
+    }, 300);
 
-    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function () {
+        clearInterval(checkVideoInterval);
+    }, 10000);
 
     const marker = document.getElementById("hiro-marker");
     const statusBadge = document.getElementById("ar-status-badge");

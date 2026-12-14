@@ -44,17 +44,15 @@ body {
 #arjs-video,
 video {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
     display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
     object-fit: cover !important;
-    object-position: center center !important;
     margin: 0 !important;
     padding: 0 !important;
     z-index: 0 !important;
@@ -97,7 +95,10 @@ a-scene canvas:active {
 
 #ar-ui-layer {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 2147483647;
     pointer-events: none;
 }
@@ -190,7 +191,10 @@ a-scene canvas:active {
 
 #intro-screen {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 99999;
     display: flex;
     align-items: center;
@@ -204,7 +208,10 @@ a-scene canvas:active {
 
 .intro-stars {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     pointer-events: none;
     background-image:
         radial-gradient(#ffffff 1px, transparent 1px),
