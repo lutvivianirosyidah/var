@@ -220,8 +220,6 @@ function speakNarration(text) {
             updateSpeakButton(false);
         };
 
-        isSpeaking = true;
-        updateSpeakButton(true);
         window.speechSynthesis.speak(utterance);
     } catch (err) {
         isSpeaking = false;

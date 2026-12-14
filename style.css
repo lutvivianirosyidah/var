@@ -44,17 +44,17 @@ body {
 #arjs-video,
 video {
     position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    display: block !important;
-    min-width: 100% !important;
-    min-height: 100% !important;
-    width: auto !important;
-    height: auto !important;
-    object-fit: cover !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    transform: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    object-fit: cover !important;
+    object-position: center center !important;
     z-index: 0 !important;
 }
 
@@ -938,7 +938,7 @@ a-scene canvas:active {
         bottom: 12px;
         width: auto;
         max-width: none;
-        max-height: 28vh;
+        max-height: 26vh;
         padding: 12px;
         border-radius: 16px;
     }
@@ -946,9 +946,9 @@ a-scene canvas:active {
     .info-card {
         left: 12px;
         right: 12px;
-        bottom: calc(28vh + 20px);
+        bottom: calc(26vh + 20px);
         top: auto;
-        max-height: 24vh;
+        max-height: 22vh;
         padding: 10px 14px;
         border-radius: 15px;
     }
