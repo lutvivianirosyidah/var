@@ -94,6 +94,9 @@ const allModelIds = [
     "airTerjunModel"
 ];
 
+let activeKey = "bumi";
+let activeMode = "earth"; // "earth" | "landscape"
+
 // =====================================
 // SINKRONISASI UKURAN KAMERA & CANVAS AR
 // =====================================
@@ -194,7 +197,7 @@ function stopNarration() {
     updateSpeakButton(false);
 }
 
-function speakNarration(text) {
+function speakNarration(text, shouldAutoPlay = true) {
     if (!("speechSynthesis" in window)) {
         console.warn("Browser tidak mendukung fitur Text-to-Speech.");
         return;
@@ -203,6 +206,8 @@ function speakNarration(text) {
     if (!text) return;
 
     stopNarration();
+
+    if (!shouldAutoPlay) return;
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "id-ID";
@@ -234,10 +239,15 @@ function speakNarration(text) {
 }
 
 function toggleSpeech() {
+    if (!currentNarrationText) {
+        const info = activeMode === "landscape" ? landscapeInfo[activeKey] : earthInfo[activeKey];
+        if (info) currentNarrationText = info.text;
+    }
+
     if (isSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking)) {
         stopNarration();
     } else {
-        speakNarration(currentNarrationText);
+        speakNarration(currentNarrationText, true);
     }
 }
 
@@ -470,7 +480,7 @@ function setActiveCard(key) {
 // MENAMPILKAN PANEL INFORMASI + SUARA OTOMATIS
 // =====================================
 
-function displayInfo(info) {
+function displayInfo(info, autoSpeak = true) {
 
     const title = getElement("info-title");
     const text = getElement("info-text");
@@ -486,16 +496,18 @@ function displayInfo(info) {
     currentNarrationText = info.text;
     stopNarration();
 
-    speechTimer = setTimeout(function () {
-        speakNarration(currentNarrationText);
-    }, 250);
+    if (autoSpeak) {
+        speechTimer = setTimeout(function () {
+            speakNarration(currentNarrationText, true);
+        }, 250);
+    }
 }
 
 // =====================================
 // MENAMPILKAN STRUKTUR BUMI
 // =====================================
 
-function showInfo(layer) {
+function showInfo(layer, autoSpeak = true) {
 
     const info = earthInfo[layer];
     const modelId = models[layer];
@@ -505,13 +517,16 @@ function showInfo(layer) {
         return;
     }
 
+    activeMode = "earth";
+    activeKey = layer;
+
     const success = showModel(modelId);
 
     if (!success) return;
 
     setActiveCard(layer);
     playSound("success");
-    displayInfo(info);
+    displayInfo(info, autoSpeak);
 }
 
 // =====================================
@@ -525,11 +540,15 @@ function openLandscapeMenu() {
 
     if (!earthMenu || !landscapeMenu) return;
 
+    activeMode = "landscape";
+    activeKey = "pantai";
+
     earthMenu.classList.add("hidden");
     landscapeMenu.classList.remove("hidden");
 
     closeInfo();
-    hideAllModels();
+    showModel("pantaiModel");
+    setActiveCard("pantai");
 
     playSound("success");
 }
@@ -545,12 +564,16 @@ function backToEarthMenu() {
 
     if (!earthMenu || !landscapeMenu) return;
 
+    activeMode = "earth";
+    activeKey = "bumi";
+
     landscapeMenu.classList.add("hidden");
     earthMenu.classList.remove("hidden");
 
     closeInfo();
 
     showModel("earthModel");
+    setActiveCard("bumi");
 
     playSound("back");
 }
@@ -559,7 +582,7 @@ function backToEarthMenu() {
 // MENAMPILKAN PEMANDANGAN ALAM
 // =====================================
 
-function showLandscape(type) {
+function showLandscape(type, autoSpeak = true) {
 
     const info = landscapeInfo[type];
     const modelId = landscapeModels[type];
@@ -568,6 +591,9 @@ function showLandscape(type) {
         console.error("Pemandangan tidak ditemukan:", type);
         return;
     }
+
+    activeMode = "landscape";
+    activeKey = type;
 
     const success = showModel(modelId);
 
@@ -578,7 +604,7 @@ function showLandscape(type) {
 
     setActiveCard(type);
     playSound("success");
-    displayInfo(info);
+    displayInfo(info, autoSpeak);
 
     console.log("Pemandangan ditampilkan:", type);
 }
@@ -618,6 +644,9 @@ function startExplorer() {
 
         intro.style.display = "none";
 
+        activeMode = "earth";
+        activeKey = "bumi";
+
         earthMenu.classList.remove("hidden");
 
         showModel("earthModel");
@@ -640,7 +669,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if (vid && !vid.dataset.arSynced) {
             vid.dataset.arSynced = "1";
             vid.addEventListener("loadedmetadata", syncArViewport);
-            vid.addEventListener("playing", syncArViewport);
+            vid.addEventListener("playing", function () {
+                syncArViewport();
+                const guideText = document.getElementById("ar-guide-text");
+                if (guideText && guideText.textContent.includes("loading")) {
+                    guideText.textContent = "Arahkan kamera ke marker Hiro";
+                }
+            });
         }
         syncArViewport();
     });
@@ -650,16 +685,32 @@ document.addEventListener("DOMContentLoaded", function () {
     const marker = document.getElementById("hiro-marker");
     const statusBadge = document.getElementById("ar-status-badge");
     const statusText = document.getElementById("ar-status-text");
+    const guideText = document.getElementById("ar-guide-text");
 
     if (marker) {
         marker.addEventListener("markerFound", function () {
             if (statusBadge) statusBadge.classList.add("marker-active");
             if (statusText) statusText.textContent = "MARKER AKTIF";
+            if (guideText) guideText.textContent = "Marker Hiro terdeteksi • Geser untuk memutar 3D";
+
+            if (activeMode === "landscape") {
+                const info = landscapeInfo[activeKey] || landscapeInfo.pantai;
+                const modelId = landscapeModels[activeKey] || "pantaiModel";
+                showModel(modelId);
+                displayInfo(info, true);
+            } else {
+                const info = earthInfo[activeKey] || earthInfo.bumi;
+                const modelId = models[activeKey] || "earthModel";
+                showModel(modelId);
+                displayInfo(info, true);
+            }
         });
 
         marker.addEventListener("markerLost", function () {
             if (statusBadge) statusBadge.classList.remove("marker-active");
             if (statusText) statusText.textContent = "LIVE AR";
+            if (guideText) guideText.textContent = "Arahkan kamera ke marker Hiro";
+            stopNarration();
         });
     }
 
